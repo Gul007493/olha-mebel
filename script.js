@@ -569,7 +569,7 @@
   const grow = $('grow'), growMain = grow.querySelector('.grow__main');
   const sideL = grow.querySelector('.grow__side--l'), sideR = grow.querySelector('.grow__side--r');
   const growText = grow.querySelector('.grow__text'), growShade = grow.querySelector('.grow__shade');
-  const heroLock = heroPhoto.querySelector('.lock'), heroShade = heroPhoto.querySelector('.hero__shade');
+  const heroLock = heroPhoto.querySelector('.lock'), darkLock = $('lock');
   const steps = $('steps'), stepsLine = steps.querySelector('.steps__line');
   const drifts = all('[data-drift]').map((n) => ({ n, k: +n.dataset.drift }));
   const M = {};
@@ -604,7 +604,7 @@
     M.pin = heroPin.offsetHeight - heroPhoto.offsetHeight;
     // pin это 80% видимой высоты; на телефоне считаем от экрана с панелью браузера, чтобы она не закрыла заголовок
     M.drop = Math.max(0, M.pin / .8 - (vw < 700 ? 32 : 60) - parseFloat(getComputedStyle(heroLock).top) - heroLock.offsetHeight);
-    if (!live) heroLock.style.transform = heroShade.style.transform = '';
+    if (!live) heroLock.style.transform = darkLock.style.transform = '';
     M.growTop = top(grow); M.growRun = Math.max(1, grow.offsetHeight - vh);
     M.calcTop = top($('calc')); M.calcEnd = M.calcTop + $('calc').offsetHeight;
     M.stepsTop = top(steps); M.stepsH = steps.offsetHeight;
@@ -627,11 +627,20 @@
     wake();
   }
 
-  // Фото стоит на весь экран, заголовок спускается к его нижнему краю и дальше уезжает вместе с ним
-  function paintHero(y) {
-    const t = clamp((y - M.photoTop) / (M.pin * .88));
-    const e = t * t * (3 - 2 * t) * .4 + t * .6;
-    heroLock.style.transform = heroShade.style.transform = `translate3d(0,${(e * M.drop).toFixed(2)}px,0)`;
+  // Фото стоит на весь экран, заголовок спускается к его нижнему краю и дальше уезжает вместе с ним.
+  // Прокрутка только задаёт цель, а едет он сам, с разгоном и торможением: при резкой прокрутке не прыгает.
+  // Тёмная и белая копии двигаются одинаково, поэтому это всегда один заголовок. Возвращает true, пока едет.
+  let slide = null, speed = 0;
+  function paintHero(y, dt) {
+    const goal = clamp((y - M.photoTop) / (M.pin * .88));
+    if (slide === null || y > M.heroEnd + vh) { slide = goal; speed = 0; }
+    const w = 5.5, s = dt / 1000, off = slide - goal, k = Math.exp(-w * s), c = (speed + w * off) * s;
+    slide = goal + (off + c) * k;
+    speed = (speed - w * c) * k;
+    const moving = Math.abs(slide - goal) > .0004 || Math.abs(speed) > .002;
+    if (!moving) { slide = goal; speed = 0; }
+    heroLock.style.transform = darkLock.style.transform = `translate3d(0,${(slide * M.drop).toFixed(2)}px,0)`;
+    return moving;
   }
 
   function paintGrow(y) {
@@ -653,14 +662,14 @@
 
   function frame(now) {
     const y = scrollY, dt = Math.min(64, now - prev || 16);
+    let sliding = false;
     prev = now;
     // колесо мыши идёт ступеньками, поэтому догоняем плавно; одинаково на 60 и 120 Гц
     smooth += (y - smooth) * (1 - Math.exp(-dt / 70));
     if (Math.abs(y - smooth) < .3 || Math.abs(y - smooth) > vh * 2) smooth = y;
 
     if (live) {
-      // вверх без догоняния, иначе белый заголовок отстанет и разойдётся с тёмным
-      if (Math.min(smooth, y) < M.heroEnd + vh) paintHero(Math.min(smooth, y));
+      sliding = paintHero(y, dt);
       if (smooth > M.growTop - vh * 1.2 && smooth < M.growTop + M.growRun + vh * 1.2) paintGrow(smooth);
       drifts.forEach((d) => {
         const off = smooth + vh / 2 - d.mid;
@@ -682,7 +691,7 @@
     }
     bar.classList.toggle('is-off', y < M.heroEnd - vh * .5 || inGrow || (y + vh * .75 > M.calcTop && y + vh * .3 < M.calcEnd));
 
-    if (smooth !== y) requestAnimationFrame(frame);
+    if (smooth !== y || sliding) requestAnimationFrame(frame);
     else running = false;
   }
   function wake() {
