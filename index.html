@@ -11,7 +11,7 @@
 <meta property="og:locale" content="ru_RU">
 <meta property="og:title" content="Ольха. Кухни, шкафы и прихожие на заказ в Караганде">
 <meta property="og:description" content="Приезжаем, меряем, рисуем проект и делаем мебель в своём цехе. Посчитайте примерную стоимость на сайте.">
-<meta property="og:image" content="https://olha-mebel.vercel.app/images/og.jpg">
+<meta property="og:image" content="https://gul007493.github.io/olha-mebel/images/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -20,7 +20,7 @@
 <link rel="preload" as="image" type="image/webp" href="images/hero.webp" media="(min-width:701px)" fetchpriority="high">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500&family=Source+Serif+4:opsz,wght@8..60,300&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400&family=Unbounded:wght@300&display=swap">
 <link rel="stylesheet" href="style.css">
 <script>document.documentElement.classList.add('js')</script>
 <script src="config.js"></script>
@@ -32,7 +32,16 @@
 
 <header class="head" id="head">
   <a class="logo" href="#top" data-logo>Ольха</a>
-  <button type="button" class="menu-btn" id="menuBtn" aria-haspopup="dialog"><span data-t="menu.button">Меню</span><i class="dot"></i></button>
+  <button type="button" class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="menu"><span data-t="menu.button">Меню</span><i class="dot"></i></button>
+  <div class="menu" id="menu">
+    <nav aria-label="Меню">
+      <a href="#works" data-t="menu.works">Работы</a>
+      <a href="#materials" data-t="menu.materials">Материалы</a>
+      <a href="#calc" data-t="menu.calc">Расчёт</a>
+      <a href="#contacts" data-t="menu.contacts">Контакты</a>
+    </nav>
+    <button type="button" class="btn" data-wa data-t="final.button">Записаться на замер</button>
+  </div>
 </header>
 
 <main id="top">
@@ -50,6 +59,7 @@
         <a class="btn hero__btn" href="#calc" data-t="hero.button">Рассчитать стоимость</a>
       </div>
     </div>
+    <div class="hero__pin" id="heroPin">
     <div class="hero__photo" id="heroPhoto">
       <picture data-img="hero" data-photo="hero"><source media="(max-width:700px)" type="image/webp" srcset="images/hero-900.webp"><source media="(max-width:700px)" srcset="images/hero-900.jpg"><source type="image/webp" srcset="images/hero.webp"><img src="images/hero.jpg" alt="Кухня с деревянным островом и двумя стульями" fetchpriority="high"></picture>
       <div class="hero__shade" aria-hidden="true"></div>
@@ -57,6 +67,7 @@
         <p class="h1"><span data-t="hero.line1">Кухня по вашим размерам.</span> <span data-t="hero.line2">Готова через 25 дней.</span></p>
         <a class="btn hero__btn" href="#calc" tabindex="-1" data-t="hero.button">Рассчитать стоимость</a>
       </div>
+    </div>
     </div>
   </section>
 
@@ -86,14 +97,15 @@
       <ul class="works__grid" id="worksGrid">
         <li class="work s-bl"><button type="button" class="work__open"><span class="work__frame"><picture data-photo="work-1"><source media="(max-width:700px)" type="image/webp" srcset="images/work-1-900.webp"><source media="(max-width:700px)" srcset="images/work-1-900.jpg"><source type="image/webp" srcset="images/work-1.webp"><img src="images/work-1.jpg" alt="Графитовая кухня с подсветкой" loading="lazy" decoding="async"></picture></span><span class="work__cap"><span>Графитовая кухня с подсветкой</span><span class="work__type">Кухни</span></span></button></li>
         <li class="work s-sr"><button type="button" class="work__open"><span class="work__frame"><picture data-photo="work-2"><source media="(max-width:700px)" type="image/webp" srcset="images/work-2-900.webp"><source media="(max-width:700px)" srcset="images/work-2-900.jpg"><source type="image/webp" srcset="images/work-2.webp"><img src="images/work-2.jpg" alt="Светлый дуб, длинный остров" loading="lazy" decoding="async"></picture></span><span class="work__cap"><span>Светлый дуб, длинный остров</span><span class="work__type">Кухни</span></span></button></li>
-        <li class="work s-sl"><button type="button" class="work__open"><span class="work__frame"><picture data-photo="work-3"><source media="(max-width:700px)" type="image/webp" srcset="images/work-3-900.webp"><source media="(max-width:700px)" srcset="images/work-3-900.jpg"><source type="image/webp" srcset="images/work-3.webp"><img src="images/work-3.jpg" alt="Чёрный остров и дубовые фасады" loading="lazy" decoding="async"></picture></span><span class="work__cap"><span>Чёрный остров и дубовые фасады</span><span class="work__type">Кухни</span></span></button></li>
+        <li class="work s-sl is-vertical"><button type="button" class="work__open"><span class="work__frame"><picture data-photo="work-9"><source media="(max-width:700px)" type="image/webp" srcset="images/work-9-900.webp"><source media="(max-width:700px)" srcset="images/work-9-900.jpg"><source type="image/webp" srcset="images/work-9.webp"><img src="images/work-9.jpg" alt="Прихожая с лавкой" loading="lazy" decoding="async"></picture></span><span class="work__cap"><span>Прихожая с лавкой</span><span class="work__type">Прихожие</span></span></button></li>
         <li class="work s-br"><button type="button" class="work__open"><span class="work__frame"><picture data-photo="work-4"><source media="(max-width:700px)" type="image/webp" srcset="images/work-4-900.webp"><source media="(max-width:700px)" srcset="images/work-4-900.jpg"><source type="image/webp" srcset="images/work-4.webp"><img src="images/work-4.jpg" alt="Ореховая стена с холодильником внутри" loading="lazy" decoding="async"></picture></span><span class="work__cap"><span>Ореховая стена с холодильником внутри</span><span class="work__type">Кухни</span></span></button></li>
-        <li class="work s-bl"><button type="button" class="work__open"><span class="work__frame"><picture data-photo="work-5"><source media="(max-width:700px)" type="image/webp" srcset="images/work-5-900.webp"><source media="(max-width:700px)" srcset="images/work-5-900.jpg"><source type="image/webp" srcset="images/work-5.webp"><img src="images/work-5.jpg" alt="Орех и открытая полка" loading="lazy" decoding="async"></picture></span><span class="work__cap"><span>Орех и открытая полка</span><span class="work__type">Кухни</span></span></button></li>
-        <li class="work s-sr"><button type="button" class="work__open"><span class="work__frame"><picture data-photo="work-6"><source media="(max-width:700px)" type="image/webp" srcset="images/work-6-900.webp"><source media="(max-width:700px)" srcset="images/work-6-900.jpg"><source type="image/webp" srcset="images/work-6.webp"><img src="images/work-6.jpg" alt="Шкаф с туалетным столиком" loading="lazy" decoding="async"></picture></span><span class="work__cap"><span>Шкаф с туалетным столиком</span><span class="work__type">Шкафы</span></span></button></li>
+        <li class="work s-bl"><button type="button" class="work__open"><span class="work__frame"><picture data-photo="work-6"><source media="(max-width:700px)" type="image/webp" srcset="images/work-6-900.webp"><source media="(max-width:700px)" srcset="images/work-6-900.jpg"><source type="image/webp" srcset="images/work-6.webp"><img src="images/work-6.jpg" alt="Шкаф с туалетным столиком" loading="lazy" decoding="async"></picture></span><span class="work__cap"><span>Шкаф с туалетным столиком</span><span class="work__type">Шкафы</span></span></button></li>
+        <li class="work s-sr"><button type="button" class="work__open"><span class="work__frame"><picture data-photo="work-3"><source media="(max-width:700px)" type="image/webp" srcset="images/work-3-900.webp"><source media="(max-width:700px)" srcset="images/work-3-900.jpg"><source type="image/webp" srcset="images/work-3.webp"><img src="images/work-3.jpg" alt="Чёрный остров и дубовые фасады" loading="lazy" decoding="async"></picture></span><span class="work__cap"><span>Чёрный остров и дубовые фасады</span><span class="work__type">Кухни</span></span></button></li>
         <li class="work s-bl"><button type="button" class="work__open"><span class="work__frame"><picture data-photo="work-7"><source media="(max-width:700px)" type="image/webp" srcset="images/work-7-900.webp"><source media="(max-width:700px)" srcset="images/work-7-900.jpg"><source type="image/webp" srcset="images/work-7.webp"><img src="images/work-7.jpg" alt="Шкаф до потолка" loading="lazy" decoding="async"></picture></span><span class="work__cap"><span>Шкаф до потолка</span><span class="work__type">Шкафы</span></span></button></li>
         <li class="work s-sr is-vertical"><button type="button" class="work__open"><span class="work__frame"><picture data-photo="work-8"><source media="(max-width:700px)" type="image/webp" srcset="images/work-8-900.webp"><source media="(max-width:700px)" srcset="images/work-8-900.jpg"><source type="image/webp" srcset="images/work-8.webp"><img src="images/work-8.jpg" alt="Гардеробная в нише" loading="lazy" decoding="async"></picture></span><span class="work__cap"><span>Гардеробная в нише</span><span class="work__type">Шкафы</span></span></button></li>
-        <li class="work s-solo is-vertical"><button type="button" class="work__open"><span class="work__frame"><picture data-photo="work-9"><source media="(max-width:700px)" type="image/webp" srcset="images/work-9-900.webp"><source media="(max-width:700px)" srcset="images/work-9-900.jpg"><source type="image/webp" srcset="images/work-9.webp"><img src="images/work-9.jpg" alt="Прихожая с лавкой" loading="lazy" decoding="async"></picture></span><span class="work__cap"><span>Прихожая с лавкой</span><span class="work__type">Прихожие</span></span></button></li>
+        <li class="work s-bl"><button type="button" class="work__open"><span class="work__frame"><picture data-photo="work-5"><source media="(max-width:700px)" type="image/webp" srcset="images/work-5-900.webp"><source media="(max-width:700px)" srcset="images/work-5-900.jpg"><source type="image/webp" srcset="images/work-5.webp"><img src="images/work-5.jpg" alt="Орех и открытая полка" loading="lazy" decoding="async"></picture></span><span class="work__cap"><span>Орех и открытая полка</span><span class="work__type">Кухни</span></span></button></li>
       </ul>
+      <div class="works__more" id="worksMore" hidden><button type="button" class="btn btn--line" data-t="works.more">Показать ещё</button></div>
     </div>
   </section>
 
@@ -176,9 +188,12 @@
 
   <section class="reviews" id="reviews">
     <div class="wrap">
-      <h2 data-t="reviews.title">Отзывы из 2ГИС</h2>
-      <ul class="reviews__list" id="reviewsList"><li class="review is-empty"></li><li class="review is-empty"></li><li class="review is-empty"></li></ul>
-      <p class="reviews__note" id="reviewsNote" data-t="reviews.empty">Здесь будут настоящие отзывы ваших клиентов</p>
+      <div id="reviewsFull" hidden>
+        <h2 data-t="reviews.title">Отзывы из 2ГИС</h2>
+        <ul class="reviews__list" id="reviewsList"></ul>
+        <p class="reviews__note" id="reviewsNote"></p>
+      </div>
+      <div class="reviews__empty" id="reviewsEmpty"><svg viewBox="0 0 132 24" aria-hidden="true"><path transform="translate(0)" d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5L2.500 9.5l6.6-.9z"/><path transform="translate(27)" d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5L2.500 9.5l6.6-.9z"/><path transform="translate(54)" d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5L2.500 9.5l6.6-.9z"/><path transform="translate(81)" d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5L2.500 9.5l6.6-.9z"/><path transform="translate(108)" d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5L2.500 9.5l6.6-.9z"/></svg><p data-t="reviews.empty">Здесь будут отзывы ваших клиентов из 2ГИС</p></div>
     </div>
   </section>
 
@@ -198,17 +213,6 @@
   <a class="btn btn--line" href="#calc" data-t="bar.calc">Рассчитать</a>
   <button type="button" class="btn" data-wa data-t="bar.whatsapp">WhatsApp</button>
 </div>
-
-<dialog class="menu" id="menu" aria-label="Меню">
-  <div class="menu__head"><span class="logo" data-logo>Ольха</span><button type="button" class="menu-btn" data-close><span data-t="menu.close">Закрыть</span><i class="dot"></i></button></div>
-  <nav aria-label="Меню">
-    <a href="#works" data-t="menu.works">Работы</a>
-    <a href="#materials" data-t="menu.materials">Материалы</a>
-    <a href="#calc" data-t="menu.calc">Расчёт</a>
-    <a href="#contacts" data-t="menu.contacts">Контакты</a>
-  </nav>
-  <button type="button" class="btn" data-wa data-t="final.button">Записаться на замер</button>
-</dialog>
 
 <dialog class="viewer" id="viewer" aria-label="Просмотр работ">
   <button type="button" class="viewer__x icon" data-close aria-label="Закрыть"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>

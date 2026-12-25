@@ -95,12 +95,23 @@
     });
   });
 
-  const menu = $('menu');
-  $('menuBtn').addEventListener('click', () => openDialog(menu));
-  all('nav a', menu).forEach((a) => a.addEventListener('click', () => {
-    menu.returnTo = null;
-    menu.close();
-  }));
+  /* Меню: карточка под кнопкой. Закрывается кнопкой, по Esc, нажатием мимо, выбором ссылки и прокруткой */
+  const menu = $('menu'), menuBtn = $('menuBtn');
+  let menuY = 0;
+  const menuOpen = () => menu.classList.contains('is-open');
+  function toggleMenu(on, refocus) {
+    if (on === menuOpen()) return;
+    menu.classList.toggle('is-open', on);
+    menuBtn.setAttribute('aria-expanded', String(on));
+    menuY = scrollY;
+    if (refocus) menuBtn.focus({ preventScroll: true });
+  }
+  menuBtn.addEventListener('click', () => toggleMenu(!menuOpen()));
+  all('nav a', menu).forEach((a) => a.addEventListener('click', () => toggleMenu(false)));
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && menuOpen()) toggleMenu(false, true); });
+  document.addEventListener('pointerdown', (e) => { if (!menu.contains(e.target) && !menuBtn.contains(e.target)) toggleMenu(false); });
+  menu.addEventListener('focusout', (e) => { if (e.relatedTarget && !menu.contains(e.relatedTarget) && e.relatedTarget !== menuBtn) toggleMenu(false); });
+  addEventListener('scroll', () => { if (menuOpen() && Math.abs(scrollY - menuY) > 6) toggleMenu(false); }, { passive: true });
 
   /* ───────── WhatsApp ─────────
      Номер есть: открываем чат с готовым текстом. Номера нет: показываем пример заявки. */
@@ -115,14 +126,34 @@
     openDialog($('wa'));
   }
   all('[data-wa]').forEach((b) => b.addEventListener('click', () => {
-    if (menu.contains(b)) menu.close();
+    if (menu.contains(b)) toggleMenu(false, true);
     sendWhatsapp(S.whatsappText);
   }));
 
+  /* ───────── Фото грузим за два экрана до того, как до них докрутят ───────── */
+
+  const hurry = (i) => { i.loading = 'eager'; };
+  // Спрятанные фото (другие образцы, работы под кнопкой) идут по одному, чтобы не отнимать канал у видимых
+  let queue = Promise.resolve();
+  const loaded = (i) => new Promise((done) => {
+    if (i.complete && i.naturalWidth) return done();
+    i.addEventListener('load', done, { once: true });
+    i.addEventListener('error', done, { once: true });
+    setTimeout(done, 4000);
+  });
+  const quiet = (i) => { queue = queue.then(() => { i.fetchPriority = 'low'; hurry(i); return loaded(i); }); };
+  const ahead = 'IntersectionObserver' in window
+    ? new IntersectionObserver((l) => l.forEach((e) => {
+      if (!e.isIntersecting) return;
+      ahead.unobserve(e.target);
+      hurry(e.target);
+    }), { rootMargin: '200% 0px' }) : null;
+  const watch = (box) => all('img[loading=lazy]', box).forEach((i) => (ahead ? ahead.observe(i) : hurry(i)));
+
   /* ───────── Работы ───────── */
 
-  const grid = $('worksGrid');
-  let shown = S.works.list;
+  const grid = $('worksGrid'), moreBox = $('worksMore');
+  let shown = S.works.list, expanded = false;
 
   // Фото идут парами: большое и маленькое, потом наоборот. Вертикальное всегда маленькое.
   function slots(list) {
@@ -148,6 +179,7 @@
 
   function drawWorks() {
     const place = slots(shown);
+    const limit = shown === S.works.list && !expanded ? S.works.first || shown.length : shown.length;
     grid.replaceChildren(...shown.map((w, i) => {
       const li = el('li', `work s-${place[i]}${w.vertical ? ' is-vertical' : ''}`);
       const b = el('button', 'work__open');
@@ -159,11 +191,31 @@
       b.append(frame, cap);
       b.addEventListener('click', () => openViewer(i, frame));
       li.append(b);
+      li.hidden = i >= limit;
       if (opener) { li.classList.add('is-far'); opener.observe(li); }
       return li;
     }));
+    moreBox.hidden = limit >= shown.length;
+    watch(grid);
   }
   drawWorks();
+
+  // Спрятанные фото догружаем, когда кнопка уже близко, чтобы они открылись сразу
+  if (ahead) {
+    const soon = new IntersectionObserver((l) => {
+      if (!l.some((e) => e.isIntersecting)) return;
+      soon.disconnect();
+      all('.work[hidden] img', grid).forEach(quiet);
+    }, { rootMargin: '100% 0px' });
+    soon.observe(moreBox);
+  }
+  moreBox.querySelector('button').addEventListener('click', () => {
+    expanded = true;
+    const extra = all('.work[hidden]', grid);
+    extra.forEach((li) => { li.hidden = false; all('img', li).forEach(hurry); });
+    moreBox.hidden = true;
+    if (extra[0]) extra[0].querySelector('button').focus({ preventScroll: true });
+  });
 
   const kinds = [S.works.all, ...S.works.filters.filter((f) => S.works.list.some((w) => w.type === f))];
   const filterButtons = kinds.map((f, i) => {
@@ -297,9 +349,10 @@
       near.disconnect();
       const box = el('div', 'sr');
       box.setAttribute('aria-hidden', 'true');
-      matPics.forEach((p, i) => { if (i) { p.querySelector('img').loading = 'eager'; box.append(p); } });
+      queue = queue.then(() => loaded(matPics[0].querySelector('img')));
+      matPics.forEach((p, i) => { if (i) { quiet(p.querySelector('img')); box.append(p); } });
       matFrame.after(box);
-    }, { rootMargin: '600px' });
+    }, { rootMargin: '200% 0px' });
     near.observe(matFrame);
   }
 
@@ -472,6 +525,8 @@
   /* ───────── Отзывы ───────── */
 
   if (S.reviews.list.length) {
+    $('reviewsFull').hidden = false;
+    $('reviewsEmpty').hidden = true;
     $('reviewsList').replaceChildren(...S.reviews.list.map((r) => {
       const li = el('li', 'review'), f = el('footer', '', r.name);
       if (r.date) f.append(el('small', '', r.date));
@@ -479,7 +534,6 @@
       return li;
     }));
     const note = $('reviewsNote');
-    note.textContent = '';
     if (S.gis) {
       const a = el('a', 'link');
       a.href = S.gis; a.target = '_blank'; a.rel = 'noopener';
@@ -511,7 +565,7 @@
 
   /* ───────── Прокрутка ───────── */
 
-  const head = $('head'), bar = $('bar'), heroPhoto = $('heroPhoto'), hero = $('hero');
+  const head = $('head'), bar = $('bar'), heroPhoto = $('heroPhoto'), heroPin = $('heroPin');
   const grow = $('grow'), growMain = grow.querySelector('.grow__main');
   const sideL = grow.querySelector('.grow__side--l'), sideR = grow.querySelector('.grow__side--r');
   const growText = grow.querySelector('.grow__text'), growShade = grow.querySelector('.grow__shade');
@@ -520,12 +574,19 @@
   const M = {};
   let live = false, vw = 0, vh = 0, smooth = scrollY, lastY = scrollY, running = false, prev = 0;
 
-  // Полный размер грузим заранее: когда фото растёт, подменять его нельзя
+  // Растущее фото ещё и раскодируем заранее, чтобы не дёрнулось. Первый экран важнее, поэтому после загрузки страницы
   all('img', grow).forEach((i) => { i.fetchPriority = 'low'; });
-  const early = new IntersectionObserver((l) => {
-    if (l.some((e) => e.isIntersecting)) { early.disconnect(); all('img', grid).slice(0, 2).forEach((i) => { i.loading = 'eager'; }); all('img', grow).forEach((i) => { i.loading = 'eager'; if (i.decode) i.decode().catch(() => {}); }); }
-  }, { rootMargin: '1200px' });
-  early.observe(grow);
+  const startWatch = () => {
+    watch(document);
+    if (!ahead) return;
+    const early = new IntersectionObserver((l) => {
+      if (!l.some((e) => e.isIntersecting)) return;
+      early.disconnect();
+      all('img', grow).forEach((i) => { hurry(i); if (i.decode) i.decode().catch(() => {}); });
+    }, { rootMargin: '200% 0px' });
+    early.observe(grow);
+  };
+  if (document.readyState === 'complete') startWatch(); else addEventListener('load', startWatch, { once: true });
 
   const top = (n) => n.getBoundingClientRect().top + scrollY;
 
@@ -536,7 +597,8 @@
     vw = root.clientWidth;
     const stage = grow.querySelector('.grow__stage');
     vh = live ? stage.offsetHeight : innerHeight;
-    M.photoTop = top(heroPhoto); M.heroEnd = top(hero) + hero.offsetHeight;
+    M.photoTop = top(heroPin); M.heroEnd = M.photoTop + heroPin.offsetHeight;
+    M.pin = heroPin.offsetHeight - heroPhoto.offsetHeight;
     M.growTop = top(grow); M.growRun = Math.max(1, grow.offsetHeight - vh);
     M.calcTop = top($('calc')); M.calcEnd = M.calcTop + $('calc').offsetHeight;
     M.stepsTop = top(steps); M.stepsH = steps.offsetHeight;
@@ -591,6 +653,9 @@
       });
       stepsLine.style.transform = `scaleY(${clamp((smooth + vh * .72 - M.stepsTop) / M.stepsH).toFixed(4)})`;
     }
+
+    // Середина закрепления: фото стоит, поэтому смена привязки заголовка не видна
+    heroPhoto.classList.toggle('is-let', live && y > M.photoTop + M.pin / 2);
 
     const inHero = y < M.heroEnd - 60;
     const inGrow = live && y > M.growTop - 40 && y < M.growTop + M.growRun;
