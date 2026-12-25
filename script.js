@@ -569,6 +569,7 @@
   const grow = $('grow'), growMain = grow.querySelector('.grow__main');
   const sideL = grow.querySelector('.grow__side--l'), sideR = grow.querySelector('.grow__side--r');
   const growText = grow.querySelector('.grow__text'), growShade = grow.querySelector('.grow__shade');
+  const heroLock = heroPhoto.querySelector('.lock'), heroShade = heroPhoto.querySelector('.hero__shade');
   const steps = $('steps'), stepsLine = steps.querySelector('.steps__line');
   const drifts = all('[data-drift]').map((n) => ({ n, k: +n.dataset.drift }));
   const M = {};
@@ -601,6 +602,9 @@
     vh = live ? stage.offsetHeight : innerHeight;
     M.photoTop = top(heroPin); M.heroEnd = M.photoTop + heroPin.offsetHeight;
     M.pin = heroPin.offsetHeight - heroPhoto.offsetHeight;
+    // pin это 80% видимой высоты; на телефоне считаем от экрана с панелью браузера, чтобы она не закрыла заголовок
+    M.drop = Math.max(0, M.pin / .8 - (vw < 700 ? 32 : 60) - parseFloat(getComputedStyle(heroLock).top) - heroLock.offsetHeight);
+    if (!live) heroLock.style.transform = heroShade.style.transform = '';
     M.growTop = top(grow); M.growRun = Math.max(1, grow.offsetHeight - vh);
     M.calcTop = top($('calc')); M.calcEnd = M.calcTop + $('calc').offsetHeight;
     M.stepsTop = top(steps); M.stepsH = steps.offsetHeight;
@@ -621,6 +625,13 @@
       stepsLine.style.transform = '';
     }
     wake();
+  }
+
+  // Фото стоит на весь экран, заголовок спускается к его нижнему краю и дальше уезжает вместе с ним
+  function paintHero(y) {
+    const t = clamp((y - M.photoTop) / (M.pin * .88));
+    const e = t * t * (3 - 2 * t) * .4 + t * .6;
+    heroLock.style.transform = heroShade.style.transform = `translate3d(0,${(e * M.drop).toFixed(2)}px,0)`;
   }
 
   function paintGrow(y) {
@@ -648,6 +659,8 @@
     if (Math.abs(y - smooth) < .3 || Math.abs(y - smooth) > vh * 2) smooth = y;
 
     if (live) {
+      // вверх без догоняния, иначе белый заголовок отстанет и разойдётся с тёмным
+      if (Math.min(smooth, y) < M.heroEnd + vh) paintHero(Math.min(smooth, y));
       if (smooth > M.growTop - vh * 1.2 && smooth < M.growTop + M.growRun + vh * 1.2) paintGrow(smooth);
       drifts.forEach((d) => {
         const off = smooth + vh / 2 - d.mid;

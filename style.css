@@ -73,19 +73,22 @@ main>section>*{position:relative;z-index:2}
 
 /* ── Первый экран. Заголовок стоит на месте в двух копиях: тёмная видна только в верхней
    части, белая только внутри фото. Режет их clip-path, поэтому при прокрутке ничего не считается.
-   Фото доезжает до верха, стоит ещё 60% экрана и уходит. Пока оно стоит, скрипт ставит .is-let:
+   Фото доезжает до верха и стоит ещё 80% экрана. За это время белый заголовок съезжает к его
+   нижнему краю (script.js, paintHero) и остаётся там. Пока фото стоит, скрипт ставит .is-let:
    заголовок с этого момента привязан к фото, а не к окну, и уезжает вместе с ним ── */
 .hero__top{height:max(34svh,calc(var(--lock-top) + var(--lock-h) + 34px));clip-path:inset(0)}
 /* lvh, а не svh: на телефоне панель браузера прячется, и фото должно закрыть экран и тогда */
-.hero__pin{height:calc(100vh + 60svh);height:calc(100lvh + 60svh)}
+.hero__pin{height:calc(100vh + 80svh);height:calc(100lvh + 80svh)}
 .hero__photo{position:sticky;top:0;height:100vh;height:100lvh;clip-path:inset(0);overflow:clip;background:#b9ab99}
 .hero__photo.is-let .lock,.hero__photo.is-let .hero__shade{position:absolute}
 .hero__photo picture img{object-position:50% 62%;transform-origin:30% 60%;animation:near 12s cubic-bezier(.3,0,.4,1) both}
 @keyframes near{from{transform:scale(1)}to{transform:scale(1.06)}}
 .lock{position:fixed;top:var(--lock-top);left:var(--lock-left);right:var(--pad)}
 .lock--white{color:#fff}
+.js .lock--white,.js .hero__shade{will-change:transform}
 .hero__btn{margin-top:20px}
-.hero__shade{position:fixed;inset:0 0 auto;height:calc(var(--lock-top) + var(--lock-h) + 150px);background:linear-gradient(rgb(20 16 12/.48),rgb(20 16 12/.45) 62%,rgb(20 16 12/0))}
+/* затемнение едет вместе с заголовком, верхние 320px нужны для мягкого края, когда он внизу */
+.hero__shade{position:fixed;inset:-320px 0 auto;height:calc(var(--lock-top) + var(--lock-h) + 470px);background:linear-gradient(rgb(20 16 12/0),rgb(20 16 12/.5) 320px,rgb(20 16 12/.5) calc(100% - 130px),rgb(20 16 12/0))}
 .hero__nav{position:absolute;left:calc(var(--pad) + 13vw);top:14px;display:flex;flex-direction:column}
 .hero__nav a{display:flex;align-items:center;min-height:44px;padding-right:20px;font-size:16px}
 @media (hover:hover){.hero__nav a:hover{color:var(--accent)}}
