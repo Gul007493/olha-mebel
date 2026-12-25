@@ -579,6 +579,8 @@
   const startWatch = () => {
     watch(document);
     if (!ahead) return;
+    // Из меню прыгают сразу к работам и материалам: их первые фото готовим, как только страница открылась
+    [...all('img', grid).slice(0, 2), matPics[0].querySelector('img')].forEach(quiet);
     const early = new IntersectionObserver((l) => {
       if (!l.some((e) => e.isIntersecting)) return;
       early.disconnect();
