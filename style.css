@@ -124,6 +124,14 @@ main>section>*{position:relative;z-index:2}
 .filters button::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--accent);transform:scale(0);margin-left:-17px;transition:transform .3s var(--ease),margin .3s var(--ease)}
 .filters button[aria-pressed=true]{color:var(--text)}
 .filters button[aria-pressed=true]::before{transform:none;margin-left:0}
+/* Второй ряд, только у кухонь. На телефоне листается вбок и доходит до краёв экрана */
+.filters--sub{flex:1 1 100%;min-width:0;justify-content:flex-end;margin-top:-14px;animation:sub .35s var(--ease)}
+.filters--sub button{white-space:nowrap;flex:none}
+@keyframes sub{from{opacity:0}}
+@media (max-width:699px){
+  .filters--sub{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin:-20px calc(var(--pad)*-1) -6px;padding:6px var(--pad)}
+  .filters--sub::-webkit-scrollbar{display:none}
+}
 .works__grid{display:grid;gap:52px 0;transition:opacity .22s}
 .works__grid.is-off{opacity:0}
 .work__open{display:block;width:100%;text-align:left}

@@ -217,24 +217,55 @@
     if (extra[0]) extra[0].querySelector('button').focus({ preventScroll: true });
   });
 
-  const kinds = [S.works.all, ...S.works.filters.filter((f) => S.works.list.some((w) => w.type === f))];
-  const filterButtons = kinds.map((f, i) => {
-    const b = el('button', '', f);
-    b.type = 'button';
-    b.setAttribute('aria-pressed', String(i === 0));
-    b.addEventListener('click', () => {
-      if (b.getAttribute('aria-pressed') === 'true') return;
-      filterButtons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-      grid.classList.add('is-off');
-      setTimeout(() => {
-        shown = i === 0 ? S.works.list : S.works.list.filter((w) => w.type === f);
-        drawWorks();
-        grid.classList.remove('is-off');
-      }, calm.matches ? 0 : 220);
+  function swapWorks(list, then) {
+    grid.classList.add('is-off');
+    setTimeout(() => {
+      shown = list;
+      if (then) then();
+      drawWorks();
+      grid.classList.remove('is-off');
+    }, calm.matches ? 0 : 220);
+  }
+
+  // Ряд кнопок, в котором всегда нажата одна
+  function filterRow(names, pick) {
+    const row = names.map((name, i) => {
+      const b = el('button', '', name);
+      b.type = 'button';
+      b.setAttribute('aria-pressed', String(i === 0));
+      b.addEventListener('click', () => {
+        if (b.getAttribute('aria-pressed') === 'true') return;
+        row.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        pick(i, name, b);
+      });
+      return b;
     });
-    return b;
-  });
-  $('filters').append(...filterButtons);
+    return row;
+  }
+
+  // Второй ряд: группы внутри выбранного вида мебели (в config.js works.groups и tags у работ)
+  const subRow = $('filtersSub');
+  function drawGroups(type, list) {
+    const has = (g) => (w) => (w.tags || []).includes(g);
+    const names = ((S.works.groups || {})[type] || []).filter((g) => list.some(has(g)));
+    subRow.hidden = !names.length;
+    subRow.setAttribute('aria-label', `${type}: какие показать`);
+    subRow.replaceChildren(...filterRow([S.works.all, ...names], (i, g, b) => {
+      // На телефоне ряд листается вбок: выбранную кнопку подвигаем к середине, когда точка у неё уже раскрылась
+      setTimeout(() => {
+        const a = subRow.getBoundingClientRect(), c = b.getBoundingClientRect();
+        subRow.scrollBy({ left: c.left + c.width / 2 - a.left - a.width / 2, behavior: calm.matches ? 'auto' : 'smooth' });
+      }, 320);
+      swapWorks(i ? list.filter(has(g)) : list);
+    }));
+    subRow.scrollLeft = 0;
+  }
+
+  const kinds = [S.works.all, ...S.works.filters.filter((f) => S.works.list.some((w) => w.type === f))];
+  $('filters').append(...filterRow(kinds, (i, f) => {
+    const list = i ? S.works.list.filter((w) => w.type === f) : S.works.list;
+    swapWorks(list, () => drawGroups(i ? f : '', list));
+  }));
 
   /* ───────── Просмотр на весь экран ───────── */
 
