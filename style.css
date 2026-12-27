@@ -73,9 +73,8 @@ main>section>*{position:relative;z-index:2}
 
 /* ── Первый экран. Заголовок стоит на месте в двух копиях: тёмная видна только в верхней
    части, белая только внутри фото. Режет их clip-path, поэтому при прокрутке ничего не считается.
-   Фото доезжает до верха и стоит ещё 80% экрана. За это время белый заголовок съезжает к его
-   нижнему краю (script.js, paintHero) и остаётся там. Пока фото стоит, скрипт ставит .is-let:
-   заголовок с этого момента привязан к фото, а не к окну, и уезжает вместе с ним ── */
+   Фото доезжает до верха и стоит ещё 80% экрана, заголовок при этом не двигается. Пока фото стоит,
+   скрипт ставит .is-let: заголовок с этого момента привязан к фото, а не к окну, и уезжает вместе с ним ── */
 .hero__top{height:max(34svh,calc(var(--lock-top) + var(--lock-h) + 34px));clip-path:inset(0)}
 /* lvh, а не svh: на телефоне панель браузера прячется, и фото должно закрыть экран и тогда */
 .hero__pin{height:calc(100vh + 80svh);height:calc(100lvh + 80svh)}
@@ -83,10 +82,11 @@ main>section>*{position:relative;z-index:2}
 .hero__photo.is-let .lock{position:absolute}
 .hero__photo picture img{object-position:50% 62%;transform-origin:30% 60%;animation:near 12s cubic-bezier(.3,0,.4,1) both}
 @keyframes near{from{transform:scale(1)}to{transform:scale(1.06)}}
+/* Затемнение поверх фото, под заголовком: плотнее вверху, к полу сходит на нет. Прозрачность ведёт script.js */
+.hero__shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(rgb(20 16 12/.56),rgb(20 16 12/.46) 38%,rgb(20 16 12/.2) 66%,rgb(20 16 12/0) 92%)}
 .lock{position:fixed;top:var(--lock-top);left:var(--lock-left);right:var(--pad)}
 .lock--white{color:#fff}
 .lock--white .h1{text-shadow:0 0 1px rgb(20 16 12/.3),0 1px 18px rgb(20 16 12/.4)}
-.js .lock{will-change:transform}
 .hero__btn{margin-top:20px}
 .hero__nav{position:absolute;left:calc(var(--pad) + 13vw);top:14px;display:flex;flex-direction:column}
 .hero__nav a{display:flex;align-items:center;min-height:44px;padding-right:20px;font-size:16px}
